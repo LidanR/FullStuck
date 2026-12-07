@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>זירת המשחקים | התחברות</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <img src="img/logo.svg" alt="לוגו זירת המשחקים">
+        <span>זירת המשחקים</span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link active">התחברות</a>
+        <a href="html/register.html" class="nav-link">הרשמה</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="card auth-card">
+      <div class="auth-header">
+        <h1>התחברות</h1>
+        <p>היכנסו עם החשבון שלכם כדי לשחק ולשמור ניקוד.</p>
+      </div>
+
+      <div id="login-alert" class="alert hidden"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-username">שם משתמש</label>
+          <input type="text" id="login-username" name="username" placeholder="הזינו שם משתמש" required>
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">סיסמה</label>
+          <input type="password" id="login-password" name="password" placeholder="הזינו סיסמה" required>
+        </div>
+
+        <button type="submit" id="login-submit" class="btn btn-primary auth-submit">כניסה</button>
+      </form>
+
+      <p class="auth-footer">
+        משתמש חדש? <a href="html/register.html">להרשמה</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/login.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>זירת המשחקים | הרשמה</title>
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/auth.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../index.html" class="brand">
+        <img src="../img/logo.svg" alt="לוגו זירת המשחקים">
+        <span>זירת המשחקים</span>
+      </a>
+      <nav class="main-nav">
+        <a href="../index.html" class="nav-link">התחברות</a>
+        <a href="register.html" class="nav-link active">הרשמה</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="card auth-card auth-card-wide">
+      <div class="auth-header">
+        <h1>הרשמה</h1>
+        <p>מלאו את הפרטים ליצירת חשבון חדש.</p>
+      </div>
+
+      <div id="register-alert" class="alert hidden"></div>
+
+      <form id="register-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-fullname">שם מלא</label>
+            <input type="text" id="reg-fullname" name="fullName" placeholder="דנה כהן" required>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-username">שם משתמש</label>
+            <input type="text" id="reg-username" name="username" placeholder="3-16 תווים באנגלית" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-email">דואר אלקטרוני</label>
+            <input type="email" id="reg-email" name="email" placeholder="name@example.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-birthdate">תאריך לידה</label>
+            <input type="date" id="reg-birthdate" name="birthDate" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-password">סיסמה</label>
+            <input type="password" id="reg-password" name="password" placeholder="לפחות 6 תווים (אות ומספר)" required>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-confirm">אימות סיסמה</label>
+            <input type="password" id="reg-confirm" name="confirmPassword" placeholder="הזינו סיסמה שוב" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary auth-submit">צור חשבון</button>
+      </form>
+
+      <p class="auth-footer">
+        כבר רשומים? <a href="../index.html">להתחברות</a>
+      </p>
+    </section>
+  </main>
+
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/session.js"></script>
+  <script src="../js/validation.js"></script>
+  <script src="../js/register.js"></script>
+</body>
+
+</html>

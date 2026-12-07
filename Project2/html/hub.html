@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>זירת המשחקים | לובי</title>
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/hub.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="hub.html" class="brand">
+        <img src="../img/logo.svg" alt="לוגו זירת המשחקים">
+        <span>זירת המשחקים</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="hub.html" class="nav-link active">לובי המשחקים</a>
+        <a href="game-catcher.html" class="nav-link">תופס הכוכבים</a>
+        <a href="game-codebreaker.html" class="nav-link">מפצח הקוד</a>
+      </nav>
+
+      <div class="session-bar">
+        <span id="nav-username" class="session-pill"></span>
+        <span id="nav-session-timer" class="session-pill">חיבור: --:--</span>
+        <button type="button" id="logout-btn" class="btn btn-danger btn-sm">התנתקות</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <!-- פרטי משתמש נוכחי -->
+      <section class="section-block card profile-banner">
+        <div>
+          <div class="profile-identity">
+            <div id="profile-avatar" class="avatar-circle">ש</div>
+            <div>
+              <h1 id="profile-greeting">שלום</h1>
+              <p id="profile-meta" class="profile-meta"></p>
+            </div>
+          </div>
+          <div id="profile-badges" class="badges-list"></div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span id="stat-total-score" class="stat-value">0</span>
+            <span class="stat-label">ניקוד מצטבר</span>
+          </div>
+          <div class="stat-box">
+            <span id="stat-games-played" class="stat-value">0</span>
+            <span class="stat-label">משחקים</span>
+          </div>
+          <div class="stat-box">
+            <span id="stat-logins" class="stat-value">0</span>
+            <span class="stat-label">כניסות</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- המשחקים הפעילים -->
+      <section class="section-block">
+        <div class="section-title">
+          <h2>משחקים</h2>
+        </div>
+        <div id="games-grid" class="games-grid"></div>
+      </section>
+
+      <!-- טבלת מובילים ופעילויות -->
+      <section class="section-block two-col-grid">
+        <div class="card">
+          <div class="section-title">
+            <h2>טבלת מובילים</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>דירוג</th>
+                  <th>שחקן</th>
+                  <th>משחקים</th>
+                  <th>ניקוד</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h2>פעילויות אחרונות</h2>
+            <div class="filter-group" id="activity-filters">
+              <button type="button" class="btn btn-secondary btn-sm filter-btn active" data-filter="all">הכול</button>
+              <button type="button" class="btn btn-secondary btn-sm filter-btn" data-filter="mine">שלי</button>
+              <button type="button" class="btn btn-secondary btn-sm filter-btn" data-filter="תופס הכוכבים">תופס הכוכבים</button>
+              <button type="button" class="btn btn-secondary btn-sm filter-btn" data-filter="מפצח הקוד">מפצח הקוד</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>שחקן</th>
+                  <th>משחק</th>
+                  <th>תוצאה</th>
+                  <th>ניקוד</th>
+                  <th>תאריך</th>
+                </tr>
+              </thead>
+              <tbody id="activities-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- חוקי המשחקים -->
+      <section class="section-block card">
+        <div class="section-title">
+          <h2>חוקי המשחקים</h2>
+        </div>
+        <iframe src="rules.html" title="חוקי המשחקים" class="rules-frame"></iframe>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/session.js"></script>
+  <script src="../js/hub.js"></script>
+</body>
+
+</html>

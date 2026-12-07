@@ -1,0 +1,41 @@
+/* עיצוב דף החוקים המוטמע ב-iframe */
+
+body {
+  padding: 12px;
+  background-color: var(--color-surface-soft);
+  font-size: 0.9rem;
+}
+
+.rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.rule-box {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.rule-box h3 {
+  color: var(--color-primary);
+  margin-bottom: 6px;
+  font-size: 0.98rem;
+}
+
+.rule-box ul {
+  padding-right: 18px;
+  color: var(--color-text-muted);
+}
+
+.rule-box li {
+  margin-bottom: 4px;
+}
+
+@media (max-width: 600px) {
+  .rules-grid {
+    grid-template-columns: 1fr;
+  }
+}

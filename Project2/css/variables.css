@@ -1,0 +1,34 @@
+/* צבעים, מרווחים וצללים כלליים של האתר */
+
+:root {
+  --color-primary: #0f5c5c;
+  --color-primary-hover: #0a4242;
+  --color-primary-soft: #e8f3f2;
+  --color-accent: #d96b27;
+  --color-accent-hover: #b8561b;
+
+  --color-bg: #f5f4ef;
+  --color-surface: #ffffff;
+  --color-surface-soft: #faf9f5;
+  --color-border: #e2dfd6;
+  --color-border-strong: #cdc8ba;
+
+  --color-text: #1c2426;
+  --color-text-muted: #5a6669;
+
+  --color-success: #237a57;
+  --color-success-bg: #ebf7f1;
+  --color-danger: #c43d32;
+  --color-danger-bg: #fdf1f0;
+  --color-warning: #b36b00;
+  --color-warning-bg: #fef7e8;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+
+  --shadow-sm: 0 2px 8px rgba(28, 36, 38, 0.06);
+  --shadow-md: 0 6px 18px rgba(28, 36, 38, 0.1);
+
+  --font-main: "Heebo", "Segoe UI", Arial, sans-serif;
+  --transition-fast: 0.2s ease;
+}

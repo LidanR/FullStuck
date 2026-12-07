@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>זירת המשחקים | מפצח הקוד</title>
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/game-codebreaker.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="hub.html" class="brand">
+        <img src="../img/logo.svg" alt="לוגו זירת המשחקים">
+        <span>זירת המשחקים</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="hub.html" class="nav-link">לובי המשחקים</a>
+        <a href="game-catcher.html" class="nav-link">תופס הכוכבים</a>
+        <a href="game-codebreaker.html" class="nav-link active">מפצח הקוד</a>
+      </nav>
+
+      <div class="session-bar">
+        <span id="nav-username" class="session-pill"></span>
+        <span id="nav-session-timer" class="session-pill">חיבור: --:--</span>
+        <button type="button" id="logout-btn" class="btn btn-danger btn-sm">התנתקות</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <section class="card cb-panel">
+        <div class="cb-header">
+          <div>
+            <h1>מפצח הקוד</h1>
+            <p>נחשו קוד סודי בן 4 ספרות שונות (0-9) בתוך 6 ניסיונות.</p>
+          </div>
+          <div class="cb-actions">
+            <button type="button" id="hint-btn" class="btn btn-secondary btn-sm">רמז (-30 נק׳)</button>
+            <button type="button" id="new-game-btn" class="btn btn-accent btn-sm">משחק חדש</button>
+            <a href="hub.html" class="btn btn-secondary btn-sm">חזרה ללובי</a>
+          </div>
+        </div>
+
+        <div class="cb-metrics">
+          <span id="cb-turn-label"><strong>ניסיון:</strong> 0 / 6</span>
+          <span id="cb-timer-label"><strong>זמן:</strong> 0 שנ׳</span>
+          <span id="cb-best-label"><strong>שיא אישי:</strong> 0</span>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-box state-exact"></span> ספרה נכונה במקום הנכון</span>
+          <span class="legend-item"><span class="legend-box state-present"></span> ספרה קיימת במקום אחר</span>
+          <span class="legend-item"><span class="legend-box state-absent"></span> ספרה לא קיימת בקוד</span>
+        </div>
+
+        <div id="cb-message" class="alert alert-warning">
+          הקלידו 4 ספרות שונות מהמקלדת או בחרו בלוח המספרים.
+        </div>
+
+        <!-- לוח המשחק ולוח המקשים זה לצד זה -->
+        <div class="cb-layout">
+          <div id="cb-board" class="cb-board"></div>
+
+          <div class="keypad-wrap">
+            <div id="cb-keypad" class="cb-keypad"></div>
+            <div class="keypad-bottom">
+              <button type="button" id="key-delete" class="btn btn-secondary">מחק</button>
+              <button type="button" id="key-submit" class="btn btn-primary" disabled>בדוק קוד</button>
+            </div>
+            <p class="keypad-hint">ניתן להקליד גם ישירות מהמקלדת (0-9, Backspace, Enter)</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/session.js"></script>
+  <script src="../js/game-codebreaker.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>זירת המשחקים | תופס הכוכבים</title>
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/game-catcher.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="hub.html" class="brand">
+        <img src="../img/logo.svg" alt="לוגו זירת המשחקים">
+        <span>זירת המשחקים</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="hub.html" class="nav-link">לובי המשחקים</a>
+        <a href="game-catcher.html" class="nav-link active">תופס הכוכבים</a>
+        <a href="game-codebreaker.html" class="nav-link">מפצח הקוד</a>
+      </nav>
+
+      <div class="session-bar">
+        <span id="nav-username" class="session-pill"></span>
+        <span id="nav-session-timer" class="session-pill">חיבור: --:--</span>
+        <button type="button" id="logout-btn" class="btn btn-danger btn-sm">התנתקות</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <section class="card game-panel">
+        <div class="game-top-bar">
+          <div>
+            <h1>תופס הכוכבים</h1>
+            <p>תפסו כוכבים כחולים (+10) וכוכבי זהב (+25), והתחמקו ממטאורים (-1 חיים).</p>
+          </div>
+          <a href="hub.html" class="btn btn-secondary btn-sm">חזרה ללובי</a>
+        </div>
+
+        <div class="controls-bar">
+          <div class="difficulty-group" id="difficulty-group">
+            <button type="button" class="btn btn-secondary btn-sm diff-btn active" data-level="easy">קל</button>
+            <button type="button" class="btn btn-secondary btn-sm diff-btn" data-level="medium">בינוני</button>
+            <button type="button" class="btn btn-secondary btn-sm diff-btn" data-level="hard">קשה</button>
+          </div>
+          <button type="button" id="start-btn" class="btn btn-primary">התחל משחק</button>
+        </div>
+
+        <div class="hud-bar">
+          <span class="hud-item">ניקוד:<strong id="hud-score">0</strong></span>
+          <span class="hud-item">חיים:<strong id="hud-lives">3</strong></span>
+          <span class="hud-item">זמן:<strong id="hud-time">30 שנ׳</strong></span>
+          <span class="hud-item">שיא אישי:<strong id="hud-best">0</strong></span>
+        </div>
+
+        <div id="arena" class="arena">
+          <div id="player-ship" class="player-ship">חללית</div>
+
+          <div id="arena-overlay" class="arena-overlay">
+            <h2 id="overlay-title">תופס הכוכבים</h2>
+            <p id="overlay-text">בחרו רמת קושי והתחילו. תנועה בעזרת חיצי המקלדת או הכפתורים למטה.</p>
+            <button type="button" id="overlay-btn" class="btn btn-accent">התחלה</button>
+          </div>
+        </div>
+
+        <div class="mobile-controls">
+          <button type="button" id="btn-left" class="btn btn-secondary">&larr; שמאלה</button>
+          <button type="button" id="btn-right" class="btn btn-secondary">ימינה &rarr;</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/session.js"></script>
+  <script src="../js/game-catcher.js"></script>
+</body>
+
+</html>
