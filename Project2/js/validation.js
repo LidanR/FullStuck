@@ -1,4 +1,4 @@
-// בדיקות תקינות קלט בעזרת ביטויים רגולריים (RegEx)
+// Input validation helpers using Regular Expressions (RegEx)
 
 function isValidUsername(username) {
   return /^[a-zA-Z0-9_]{3,16}$/.test(username.trim());

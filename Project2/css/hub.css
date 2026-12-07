@@ -1,4 +1,4 @@
-/* עיצוב לובי המשחקים, פרופיל וטבלאות */
+/* Hub page, profile, games grid, and tables */
 
 .section-block {
   margin-bottom: 24px;
@@ -17,7 +17,7 @@
   font-size: 1.25rem;
 }
 
-/* כרטיס פרופיל */
+/* Profile card */
 .profile-banner {
   display: flex;
   justify-content: space-between;
@@ -99,7 +99,7 @@
   color: var(--color-text-muted);
 }
 
-/* רשת המשחקים */
+/* Games grid */
 .games-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -152,7 +152,7 @@
   flex: 1;
 }
 
-/* טבלאות מובילים ופעילויות */
+/* Leaderboard and activities tables */
 .two-col-grid {
   display: grid;
   grid-template-columns: 1fr 1.35fr;

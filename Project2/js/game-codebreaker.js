@@ -1,4 +1,4 @@
-// משחק 2: מפצח הקוד (קוד בן 4 ספרות שונות בסגנון Wordle)
+// Game 2: Code Breaker (4 unique digits, Wordle-style feedback)
 
 const CODE_LENGTH = 4;
 const MAX_ATTEMPTS = 6;
@@ -17,7 +17,7 @@ const newGameBtn = document.getElementById('new-game-btn');
 let currentUser = null;
 let timerId = null;
 
-// מצב המשחק הנוכחי
+// Current game state
 const game = {
   secret: [],
   currentGuess: [],
@@ -28,7 +28,7 @@ const game = {
   keyStates: {}
 };
 
-// הגרלת 4 ספרות שונות בין 0 ל-9
+// Generate 4 unique digits from 0 to 9
 function generateSecretCode() {
   const code = [];
   while (code.length < CODE_LENGTH) {
@@ -40,7 +40,7 @@ function generateSecretCode() {
   return code;
 }
 
-// בדיקת ניחוש מול הקוד הסודי: exact (ירוק), present (כתום), absent (אפור)
+// Compare guess to secret: exact (green), present (orange), absent (gray)
 function evaluateGuess(secret, guess) {
   const results = [];
   for (let i = 0; i < CODE_LENGTH; i++) {
@@ -66,7 +66,7 @@ function updateMetrics() {
   bestLabelEl.innerHTML = `<strong>שיא אישי:</strong> ${currentUser.bestScores.codebreaker || 0}`;
 }
 
-// בניית לוח המשחק (6 שורות x 4 משבצות)
+// Build the 6x4 game board
 function buildBoard() {
   boardEl.innerHTML = '';
   for (let r = 0; r < MAX_ATTEMPTS; r++) {
@@ -84,7 +84,7 @@ function buildBoard() {
   }
 }
 
-// בניית לוח המקשים (1 עד 9 ואז 0)
+// Build the number keypad (1-9 then 0)
 function buildKeypad() {
   keypadEl.innerHTML = '';
   const digitsOrder = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
@@ -104,7 +104,7 @@ function buildKeypad() {
   });
 }
 
-// עדכון התצוגה של השורה הנוכחית בזמן ההקלדה
+// Render digits typed into the active row
 function renderActiveRow() {
   for (let c = 0; c < CODE_LENGTH; c++) {
     const tile = document.getElementById(`tile-${game.currentRow}-${c}`);
@@ -119,7 +119,7 @@ function renderActiveRow() {
   submitBtn.disabled = game.finished || game.currentGuess.length !== CODE_LENGTH;
 }
 
-// הוספת ספרה לניחוש הנוכחי (ללא כפילויות באותו ניחוש)
+// Add a digit to the current guess (no duplicate digits per guess)
 function addDigit(digit) {
   if (game.finished || game.currentGuess.length >= CODE_LENGTH) {
     return;
@@ -142,7 +142,7 @@ function deleteDigit() {
   renderActiveRow();
 }
 
-// עדכון צבע מקש בלוח הספרות (ירוק גובר על כתום, כתום גובר על אפור)
+// Update keypad color (exact overrides present, present overrides absent)
 function updateKeyColor(digit, newState) {
   const rank = { absent: 1, present: 2, exact: 3 };
   const current = game.keyStates[digit];
@@ -157,7 +157,7 @@ function updateKeyColor(digit, newState) {
   }
 }
 
-// סיום משחק ושמירת ניקוד ב-localStorage
+// End game and save score to localStorage
 function finishGame(won) {
   game.finished = true;
   clearInterval(timerId);
@@ -186,7 +186,7 @@ function finishGame(won) {
   updateMetrics();
 }
 
-// בדיקת השורה שהוזנה וצביעת כל משבצת ומקש
+// Evaluate submitted row and color tiles and keypad buttons
 function submitGuess() {
   if (game.finished || game.currentGuess.length !== CODE_LENGTH) {
     return;
@@ -231,7 +231,7 @@ function submitGuess() {
   setMessage(`נותרו ${left} ניסיונות. המשיכו לפי הצבעים במשבצות ובלוח המספרים.`, 'warning');
 }
 
-// רמז חד-פעמי שחושף ספרה אחת ומיקומה
+// One-time hint that reveals one digit and its position
 function useHint() {
   if (game.finished || game.hintUsed) {
     return;
@@ -274,7 +274,7 @@ function startNewGame() {
   }, 1000);
 }
 
-// תמיכה בהקלדה ישירה מהמקלדת
+// Support direct keyboard input
 function handleKeyDown(e) {
   if (game.finished) {
     return;

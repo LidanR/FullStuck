@@ -1,4 +1,4 @@
-// לוגיקת עמוד ההתחברות (בדיקת פרטים וחסימה זמנית)
+// Login page logic: credential check and temporary lockout
 
 const loginForm = document.getElementById('login-form');
 const usernameInput = document.getElementById('login-username');
@@ -13,7 +13,7 @@ function showLoginAlert(message, type) {
   loginAlert.className = 'alert alert-' + type;
 }
 
-// ספירה לאחור כל עוד המשתמש חסום
+// Live countdown while user is locked out
 function startLockoutCountdown(username) {
   if (lockoutTimerId) {
     clearInterval(lockoutTimerId);

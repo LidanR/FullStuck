@@ -1,4 +1,4 @@
-/* עיצוב משחק מפצח הקוד (לוח 6x4 + לוח מקשים מספרי) */
+/* Code Breaker game styles (6x4 board + keypad) */
 
 .cb-panel {
   max-width: 780px;
@@ -61,7 +61,7 @@
   display: inline-block;
 }
 
-/* פריסה דו-עמודתית: לוח ניחושים ולוח מקשים */
+/* Two-column layout: board and keypad */
 .cb-layout {
   display: flex;
   align-items: flex-start;
@@ -71,7 +71,7 @@
   margin-top: 10px;
 }
 
-/* לוח 6 שורות x 4 ספרות (LTR למספרים) */
+/* 6x4 digits board (LTR for numbers) */
 .cb-board {
   display: flex;
   flex-direction: column;
@@ -110,7 +110,7 @@
   transform: scale(1.03);
 }
 
-/* צבעי משוב למשבצות ולמקשים */
+/* Tile and key feedback colors */
 .state-exact {
   background-color: #237a57 !important;
   border-color: #237a57 !important;
@@ -129,7 +129,7 @@
   color: #ffffff !important;
 }
 
-/* לוח מקשים 0-9 */
+/* 0-9 keypad */
 .keypad-wrap {
   width: 240px;
 }

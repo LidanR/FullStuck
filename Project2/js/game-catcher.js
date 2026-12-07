@@ -1,4 +1,4 @@
-// משחק 1: תופס הכוכבים (אנימציית DOM ורמות קושי)
+// Game 1: Star Catcher (DOM animation with difficulty levels)
 
 const DIFFICULTY_CONFIG = {
   easy: { label: 'קל', duration: 30, spawnMs: 900, speed: 2.3, meteorChance: 0.22 },
@@ -34,7 +34,7 @@ const keysPressed = { left: false, right: false };
 let spawnTimerId = null;
 let countdownTimerId = null;
 
-// עדכון תצוגת הנתונים בראש המשחק
+// Update score, lives, timer, and best score HUD
 function updateHud() {
   hudScore.textContent = score;
   hudLives.textContent = lives;
@@ -42,7 +42,7 @@ function updateHud() {
   hudBest.textContent = currentUser ? (currentUser.bestScores.catcher || 0) : 0;
 }
 
-// הצגת ניקוד קופץ בנקודת המגע
+// Show floating feedback text at hit position
 function showFloatingText(x, y, text, isGood) {
   const pop = document.createElement('span');
   pop.className = 'score-popup ' + (isGood ? 'popup-good' : 'popup-bad');
@@ -56,7 +56,7 @@ function showFloatingText(x, y, text, isGood) {
   }, 700);
 }
 
-// יצירת כוכב או מטאור חדש בחלק העליון של הזירה
+// Spawn a new star or meteor at the top of the arena
 function spawnItem() {
   if (!isRunning) {
     return;
@@ -106,7 +106,7 @@ function clearFallingItems() {
   fallingItems = [];
 }
 
-// בדיקת התנגשות בין אלמנט נופל לחללית
+// Check collision between a falling item and the player ship
 function isColliding(item) {
   const shipTop = arena.clientHeight - 42;
   const shipBottom = arena.clientHeight - 18;
@@ -121,7 +121,7 @@ function isColliding(item) {
   );
 }
 
-// לולאת האנימציה הראשית
+// Main animation loop
 function gameLoop() {
   if (!isRunning) {
     return;
@@ -172,7 +172,7 @@ function gameLoop() {
   requestAnimationFrame(gameLoop);
 }
 
-// סיום משחק ושמירת התוצאה
+// Finish game and save score
 function endGame(reasonText) {
   isRunning = false;
   clearInterval(spawnTimerId);
@@ -220,7 +220,7 @@ function startGame() {
   requestAnimationFrame(gameLoop);
 }
 
-// חיבור כפתורי קושי, מקלדת וכפתורי תנועה
+// Bind difficulty buttons, keyboard, and on-screen controls
 function setupControls() {
   const diffButtons = document.querySelectorAll('.diff-btn');
   diffButtons.forEach((btn) => {

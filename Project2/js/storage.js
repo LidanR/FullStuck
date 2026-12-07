@@ -1,4 +1,4 @@
-// ניהול נתוני משתמשים ופעילויות ב-localStorage
+// User and activity data storage using localStorage
 
 const STORAGE_KEYS = {
   USERS: 'site_users',
@@ -9,7 +9,7 @@ const STORAGE_KEYS = {
 
 const AVATAR_COLORS = ['#0f5c5c', '#d96b27', '#2e8b57', '#1d6f8a', '#6c5ce7'];
 
-// יצירת אובייקט משתמש חדש
+// Factory function for creating a new user object
 function createUser(username, fullName, email, password, birthDate) {
   const colorIndex = username.length % AVATAR_COLORS.length;
   return {
@@ -31,7 +31,7 @@ function createUser(username, fullName, email, password, birthDate) {
   };
 }
 
-// יצירת רשומת פעילות למשחק שהסתיים
+// Factory function for creating a game activity record
 function createActivity(username, gameName, difficulty, score, outcome) {
   return {
     id: 'act_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
@@ -64,7 +64,7 @@ function saveUsers(users) {
   writeStorage(STORAGE_KEYS.USERS, users);
 }
 
-// חיפוש משתמש לפי שם משתמש
+// Find a user by username (case-insensitive)
 function findUserByUsername(username) {
   const users = getUsers();
   const target = username.trim().toLowerCase();
@@ -72,7 +72,7 @@ function findUserByUsername(username) {
   return index !== -1 ? users[index] : null;
 }
 
-// בדיקה אם אימייל כבר רשום במערכת
+// Check if an email address is already registered
 function isEmailTaken(email) {
   const users = getUsers();
   const target = email.trim().toLowerCase();
@@ -85,7 +85,7 @@ function registerNewUser(userObj) {
   saveUsers(users);
 }
 
-// עדכון מספר כניסות וזמן כניסה אחרון
+// Update login count and last login timestamp
 function recordUserLogin(username) {
   const users = getUsers();
   const index = users.findIndex(
@@ -102,7 +102,7 @@ function getActivities() {
   return readStorage(STORAGE_KEYS.ACTIVITIES, []);
 }
 
-// שמירת תוצאת משחק ועדכון ניקוד המשתמש
+// Save game score, update user totals, and add activity log entry
 function saveGameResult(username, gameKey, gameName, difficulty, score, outcome) {
   const users = getUsers();
   const index = users.findIndex(
@@ -130,7 +130,7 @@ function getInitials(fullName) {
   return cleaned.length > 0 ? cleaned[0].toUpperCase() : '?';
 }
 
-// פורמט תאריך ושעה: DD/MM/YYYY HH:MM
+// Format timestamp as DD/MM/YYYY HH:MM
 function formatDateTime(timestamp) {
   if (!timestamp) {
     return 'טרם התחבר';
@@ -140,7 +140,7 @@ function formatDateTime(timestamp) {
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-// יצירת משתמשי דוגמה בטעינה הראשונה כדי להציג נתונים בטבלת המובילים
+// Seed sample users and activities on first load
 function initDemoData() {
   if (getUsers().length > 0) {
     return;

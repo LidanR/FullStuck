@@ -1,10 +1,10 @@
-// ניהול חיבור (session עם זמן תפוגה) וחסימת ניסיונות כניסה שגויים
+// Session management with expiration and failed-login lockout
 
-const SESSION_DURATION_MS = 15 * 60 * 1000; // 15 דקות
+const SESSION_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 const MAX_FAILED_ATTEMPTS = 3;
-const LOCKOUT_DURATION_MS = 60 * 1000; // 60 שניות
+const LOCKOUT_DURATION_MS = 60 * 1000; // 60 seconds
 
-// יצירת חיבור פעיל עם זמן תפוגה
+// Create an active session with expiration timestamp
 function createSession(username) {
   const now = Date.now();
   const session = {
@@ -16,7 +16,7 @@ function createSession(username) {
   return session;
 }
 
-// בדיקת תוקף החיבור הפעיל
+// Return active session if valid, or clear it if expired
 function getActiveSession() {
   const session = readStorage(STORAGE_KEYS.SESSION, null);
   if (!session) {
@@ -44,7 +44,7 @@ function formatRemainingTime(ms) {
   return `${minText}:${secText}`;
 }
 
-// הגנה על עמודים פנימיים והצגת טיימר חיבור בסרגל העליון
+// Protect internal pages and update session timer in navbar
 function initProtectedPage(loginUrl) {
   const session = getActiveSession();
   if (!session) {
@@ -91,7 +91,7 @@ function initProtectedPage(loginUrl) {
   return user;
 }
 
-// שליפת מצב חסימה של שם משתמש
+// Get lockout record for a username
 function getLockoutRecord(username) {
   const map = readStorage(STORAGE_KEYS.LOCKS, {});
   const key = username.trim().toLowerCase();
@@ -110,7 +110,7 @@ function getLockoutRecord(username) {
   return record;
 }
 
-// רישום ניסיון שגוי ונעילת חשבון אחרי 3 שגיאות
+// Record failed login attempt and lock account after 3 tries
 function recordFailedAttempt(username) {
   const map = readStorage(STORAGE_KEYS.LOCKS, {});
   const key = username.trim().toLowerCase();

@@ -1,4 +1,4 @@
-// לוגיקת עמוד ההרשמה (אימות שדות ויצירת משתמש חדש)
+// Registration page logic: validation and user creation
 
 const registerForm = document.getElementById('register-form');
 const registerAlert = document.getElementById('register-alert');

@@ -1,4 +1,4 @@
-// לוגיקת עמוד היישומים: פרופיל, משחקים, מובילים ופעילויות
+// Hub page logic: profile, games list, leaderboard, and activity log
 
 const GAMES_CATALOG = [
   {
@@ -22,7 +22,7 @@ const GAMES_CATALOG = [
 let currentUser = null;
 let activeFilter = 'all';
 
-// חישוב תגי הישגים לפי ביצועי השחקן
+// Compute achievement badges based on player stats
 function getUserBadges(user) {
   const badges = ['חבר רשום'];
   if (user.gamesPlayed >= 1) {
@@ -40,7 +40,7 @@ function getUserBadges(user) {
   return badges;
 }
 
-// הצגת נתוני המשתמש הנוכחי
+// Render current user profile and stats
 function renderProfile(user) {
   const avatarEl = document.getElementById('profile-avatar');
   avatarEl.textContent = getInitials(user.fullName);
@@ -63,7 +63,7 @@ function renderProfile(user) {
   });
 }
 
-// יצירת כרטיסי המשחקים ב-DOM
+// Build game cards in the DOM
 function renderGamesGrid() {
   const grid = document.getElementById('games-grid');
   grid.innerHTML = '';
@@ -111,7 +111,7 @@ function renderGamesGrid() {
   });
 }
 
-// מיון משתמשים לפי ניקוד בסדר יורד
+// Sort users by total score descending
 function sortUsersByScore(users) {
   const list = users.slice();
   for (let i = 0; i < list.length; i++) {
@@ -126,7 +126,7 @@ function sortUsersByScore(users) {
   return list;
 }
 
-// בניית טבלת המובילים
+// Render leaderboard table
 function renderLeaderboard() {
   const tbody = document.getElementById('leaderboard-body');
   tbody.innerHTML = '';
@@ -147,7 +147,7 @@ function renderLeaderboard() {
   });
 }
 
-// בניית טבלת פעילויות אחרונות לפי מסנן
+// Render filtered recent activities table
 function renderActivities() {
   const tbody = document.getElementById('activities-body');
   tbody.innerHTML = '';
