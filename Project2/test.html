@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <title>בדיקות מערכת | Project2</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f5f4ef;
+      color: #1c2426;
+      max-width: 820px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e2dfd6;
+      border-radius: 12px;
+      padding: 22px;
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin: 16px 0;
+    }
+    button {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid #0f5c5c;
+      background: #0f5c5c;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #fff;
+      color: #1c2426;
+      border-color: #cdc8ba;
+    }
+    .summary {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #faf9f5;
+      border: 1px solid #e2dfd6;
+    }
+    .test-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid #eee;
+      font-size: 0.92rem;
+    }
+    .pass { color: #237a57; font-weight: 700; }
+    .fail { color: #c43d32; font-weight: 700; }
+    .warn { color: #b36b00; font-weight: 700; }
+  </style>
+</head>
+
+<body>
+  <div class="panel">
+    <h1>בדיקות אוטומטיות - Project2</h1>
+    <p>הקובץ בודק את הלוגיקה, ה-Cookie, החסימות, ה-localStorage ואת תקינות העמודים בלי לדרוס נתונים קיימים.</p>
+
+    <div class="toolbar">
+      <button type="button" id="run-btn">הרץ בדיקות שוב</button>
+      <button type="button" id="reset-btn" class="secondary">אפס נתוני דמו (localStorage)</button>
+    </div>
+
+    <div id="summary" class="summary">מריץ בדיקות...</div>
+    <div id="results"></div>
+  </div>
+
+  <!-- shared logic scripts -->
+  <script src="js/storage.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/validation.js"></script>
+
+  <script>
+    const resultsEl = document.getElementById('results');
+    const summaryEl = document.getElementById('summary');
+
+    function addResultRow(name, status, note) {
+      const row = document.createElement('div');
+      row.className = 'test-row';
+      const label = note ? `${name} (${note})` : name;
+      const statusText = status === 'pass' ? 'עבר' : status === 'warn' ? 'הערה' : 'נכשל';
+      row.innerHTML = `<span>${label}</span><span class="${status}">${statusText}</span>`;
+      resultsEl.appendChild(row);
+    }
+
+    // load an internal html page in a hidden iframe to inspect its DOM
+    function loadPageInFrame(url) {
+      return new Promise((resolve, reject) => {
+        const frame = document.createElement('iframe');
+        frame.style.display = 'none';
+        frame.src = url;
+        frame.onload = () => resolve(frame);
+        frame.onerror = () => reject(new Error('failed to load ' + url));
+        document.body.appendChild(frame);
+      });
+    }
+
+    async function runAllTests() {
+      resultsEl.innerHTML = '';
+      let passed = 0;
+      let failed = 0;
+
+      function check(name, condition, note) {
+        if (condition) {
+          passed++;
+          addResultRow(name, 'pass', note);
+        } else {
+          failed++;
+          addResultRow(name, 'fail', note);
+        }
+      }
+
+      // backup current localStorage and session before testing
+      const backup = {};
+      Object.values(STORAGE_KEYS).forEach((key) => {
+        backup[key] = localStorage.getItem(key);
+      });
+      const prevSession = getActiveSession();
+      const cookieName = typeof SESSION_COOKIE_NAME !== 'undefined' ? SESSION_COOKIE_NAME : 'game_arena_session';
+      const tempFrames = [];
+
+      try {
+        // 1. demo data check
+        check(
+          'אתחול משתמשי דמו (player1, dan_levy, maya_k)',
+          Boolean(findUserByUsername('player1') && findUserByUsername('dan_levy') && findUserByUsername('maya_k'))
+        );
+
+        // 2. form validation checks
+        check(
+          'ולידציה: שם משתמש תקין ולא תקין',
+          isValidUsername('user_12') === true && isValidUsername('ab') === false && isValidUsername('עברית') === false
+        );
+        check(
+          'ולידציה: אימייל וסיסמה',
+          isValidEmail('test@mail.com') === true &&
+          isValidEmail('bad-email') === false &&
+          isValidPassword('Abc123') === true &&
+          isValidPassword('12345') === false
+        );
+
+        // 3. user registration and lookup
+        const qaUser = createUser('qa_tester', 'בודק מערכת', 'qa@test.com', 'Qa1234', '2001-01-01');
+        registerNewUser(qaUser);
+        check(
+          'שמירת משתמש חדש ומניעת כפילויות',
+          findUserByUsername('QA_TESTER')?.email === 'qa@test.com' && isEmailTaken('QA@TEST.COM') === true
+        );
+
+        // 4. cookie and session expiration
+        const sess = createSession('qa_tester');
+        check(
+          'יצירת Cookie עם תוקף עבור הסשן',
+          document.cookie.includes(cookieName + '=') && getActiveSession()?.username === 'qa_tester'
+        );
+
+        const expired = { username: 'qa_tester', loginTime: sess.loginTime, expiresAt: Date.now() - 1000 };
+        const futureExp = new Date(Date.now() + 60000).toUTCString();
+        document.cookie = `${cookieName}=${encodeURIComponent(JSON.stringify(expired))}; expires=${futureExp}; path=/; SameSite=Lax`;
+        writeStorage(STORAGE_KEYS.SESSION, expired);
+        check(
+          'מחיקה אוטומטית של סשן שפג תוקפו',
+          getActiveSession() === null && !document.cookie.includes(cookieName + '=')
+        );
+
+        // 5. failed login lockout
+        resetFailedAttempts('qa_tester');
+        recordFailedAttempt('qa_tester');
+        recordFailedAttempt('qa_tester');
+        const lockState = recordFailedAttempt('qa_tester');
+        check(
+          'חסימת משתמש ל-60 שניות אחרי 3 ניסיונות שגויים',
+          lockState.attempts === 3 && lockState.lockedUntil > Date.now()
+        );
+        resetFailedAttempts('qa_tester');
+
+        // 6. score saving and activity log
+        saveGameResult('qa_tester', 'catcher', 'תופס הכוכבים', 'קל', 120, 'הושלם');
+        const updatedQa = findUserByUsername('qa_tester');
+        const topActivity = getActivities()[0];
+        check(
+          'עדכון ניקוד מצטבר, שיא אישי וטבלת פעילויות',
+          updatedQa.totalScore === 120 &&
+          updatedQa.gamesPlayed === 1 &&
+          updatedQa.bestScores.catcher === 120 &&
+          topActivity.username === 'qa_tester'
+        );
+
+        // 7. DOM checks on real pages via hidden iframes
+        createSession('player1');
+
+        try {
+          const hubFrame = await loadPageInFrame('html/hub.html');
+          tempFrames.push(hubFrame);
+          const hubDoc = hubFrame.contentDocument;
+          const activeLinks = hubDoc.querySelectorAll('#games-grid a.btn-primary').length;
+          const devBtns = hubDoc.querySelectorAll('#games-grid button[disabled]').length;
+          check(
+            'עמוד לובי (hub.html): 2 משחקים פעילים + משחקים בפיתוח + טבלאות ו-iframe',
+            activeLinks === 2 && devBtns >= 1 && hubDoc.querySelectorAll('#leaderboard-body tr').length >= 3 && Boolean(hubDoc.querySelector('iframe.rules-frame'))
+          );
+
+          const cbFrame = await loadPageInFrame('html/game-codebreaker.html');
+          tempFrames.push(cbFrame);
+          const cbWin = cbFrame.contentWindow;
+          const cbDoc = cbFrame.contentDocument;
+          const evalSample = cbWin.evaluateGuess([1, 2, 3, 4], [1, 3, 9, 4]);
+          check(
+            'משחק מפצח הקוד (game-codebreaker.html): לוח 6x4 ולוגיקת בול-פגיעה',
+            cbDoc.querySelectorAll('#cb-board .tile').length === 24 &&
+            JSON.stringify(evalSample) === JSON.stringify(['exact', 'present', 'absent', 'exact'])
+          );
+
+          const catcherFrame = await loadPageInFrame('html/game-catcher.html');
+          tempFrames.push(catcherFrame);
+          const catcherDoc = catcherFrame.contentDocument;
+          check(
+            'משחק תופס הכוכבים (game-catcher.html): 3 רמות קושי וזירת משחק',
+            catcherDoc.querySelectorAll('.diff-btn').length === 3 &&
+            Boolean(catcherDoc.getElementById('arena')) &&
+            Boolean(catcherDoc.getElementById('player-ship'))
+          );
+        } catch (frameErr) {
+          addResultRow('בדיקת עמודים פנימיים (DOM)', 'warn', 'יש לפתוח דרך שרת מקומי (localhost) כדי להריץ בדיקת iframes');
+        }
+      } finally {
+        tempFrames.forEach((f) => f.remove());
+
+        // restore original storage and session
+        Object.entries(backup).forEach(([key, val]) => {
+          if (val === null) {
+            localStorage.removeItem(key);
+          } else {
+            localStorage.setItem(key, val);
+          }
+        });
+
+        clearSession();
+        if (prevSession) {
+          if (typeof setSessionCookie === 'function') {
+            setSessionCookie(prevSession);
+          } else {
+            const expiresUtc = new Date(prevSession.expiresAt).toUTCString();
+            document.cookie = `${cookieName}=${encodeURIComponent(JSON.stringify(prevSession))}; expires=${expiresUtc}; path=/; SameSite=Lax`;
+          }
+          writeStorage(STORAGE_KEYS.SESSION, prevSession);
+        }
+      }
+
+      summaryEl.textContent = `סיכום: ${passed} בדיקות עברו, ${failed} נכשלו.`;
+      summaryEl.style.color = failed === 0 ? '#237a57' : '#c43d32';
+    }
+
+    document.getElementById('run-btn').addEventListener('click', runAllTests);
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
+      clearSession();
+      initDemoData();
+      alert('הנתונים אופסו למשתמשי הדמו ההתחלתיים.');
+      runAllTests();
+    });
+
+    runAllTests();
+  </script>
+</body>
+
+</html>

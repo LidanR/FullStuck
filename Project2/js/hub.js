@@ -1,4 +1,4 @@
-// Hub page logic: profile, games list, leaderboard, and activity log
+// hub page logic: user profile, games list, leaderboard and activity log
 
 const GAMES_CATALOG = [
   {
@@ -7,7 +7,8 @@ const GAMES_CATALOG = [
     category: 'תנועה ואנימציה',
     description: 'הזיזו את החללית, תפסו כוכבים נופלים והתחמקו ממטאורים בשלוש רמות קושי.',
     image: '../img/game-catcher.svg',
-    url: 'game-catcher.html'
+    url: 'game-catcher.html',
+    available: true
   },
   {
     id: 'codebreaker',
@@ -15,14 +16,33 @@ const GAMES_CATALOG = [
     category: 'חשיבה ולוגיקה',
     description: 'גלו קוד סודי בן 4 ספרות שונות בתוך 6 ניסיונות. כל ספרה נצבעת בירוק, כתום או אפור לפי מיקומה.',
     image: '../img/game-codebreaker.svg',
-    url: 'game-codebreaker.html'
+    url: 'game-codebreaker.html',
+    available: true
+  },
+  {
+    id: 'memory',
+    title: 'זיכרון צבעים',
+    category: 'זיכרון ומהירות',
+    description: 'עקבו אחר רצף האורות המשתנה וחזרו עליו בדיוק מרבי ככל שהשלבים מתקדמים.',
+    image: '../img/logo.svg',
+    url: '#',
+    available: false
+  },
+  {
+    id: 'trivia',
+    title: 'חידון טריוויה יומי',
+    category: 'ידע כללי',
+    description: 'ענו על 10 שאלות בזמן מוגבל וצברו בונוס על רצף תשובות נכונות.',
+    image: '../img/logo.svg',
+    url: '#',
+    available: false
   }
 ];
 
 let currentUser = null;
 let activeFilter = 'all';
 
-// Compute achievement badges based on player stats
+// return list of badges based on user stats
 function getUserBadges(user) {
   const badges = ['חבר רשום'];
   if (user.gamesPlayed >= 1) {
@@ -40,7 +60,7 @@ function getUserBadges(user) {
   return badges;
 }
 
-// Render current user profile and stats
+// show logged-in user details and stats
 function renderProfile(user) {
   const avatarEl = document.getElementById('profile-avatar');
   avatarEl.textContent = getInitials(user.fullName);
@@ -63,19 +83,19 @@ function renderProfile(user) {
   });
 }
 
-// Build game cards in the DOM
+// create game cards in the DOM (active and in development)
 function renderGamesGrid() {
   const grid = document.getElementById('games-grid');
   grid.innerHTML = '';
 
   GAMES_CATALOG.forEach((game) => {
     const card = document.createElement('article');
-    card.className = 'card game-card';
+    card.className = game.available ? 'card game-card' : 'card game-card game-card-dev';
 
     const img = document.createElement('img');
     img.src = game.image;
     img.alt = game.title;
-    img.className = 'game-thumb';
+    img.className = game.available ? 'game-thumb' : 'game-thumb game-thumb-dev';
 
     const body = document.createElement('div');
     body.className = 'game-body';
@@ -87,8 +107,8 @@ function renderGamesGrid() {
     title.textContent = game.title;
 
     const categoryTag = document.createElement('span');
-    categoryTag.className = 'tag';
-    categoryTag.textContent = game.category;
+    categoryTag.className = game.available ? 'tag' : 'tag tag-dev';
+    categoryTag.textContent = game.available ? game.category : 'עדיין בפיתוח';
 
     top.appendChild(title);
     top.appendChild(categoryTag);
@@ -96,14 +116,23 @@ function renderGamesGrid() {
     const desc = document.createElement('p');
     desc.textContent = game.description;
 
-    const playLink = document.createElement('a');
-    playLink.href = game.url;
-    playLink.className = 'btn btn-primary';
-    playLink.textContent = 'כניסה למשחק';
-
     body.appendChild(top);
     body.appendChild(desc);
-    body.appendChild(playLink);
+
+    if (game.available) {
+      const playLink = document.createElement('a');
+      playLink.href = game.url;
+      playLink.className = 'btn btn-primary';
+      playLink.textContent = 'כניסה למשחק';
+      body.appendChild(playLink);
+    } else {
+      const devBtn = document.createElement('button');
+      devBtn.type = 'button';
+      devBtn.className = 'btn btn-secondary';
+      devBtn.disabled = true;
+      devBtn.textContent = 'עדיין בפיתוח';
+      body.appendChild(devBtn);
+    }
 
     card.appendChild(img);
     card.appendChild(body);
@@ -111,7 +140,7 @@ function renderGamesGrid() {
   });
 }
 
-// Sort users by total score descending
+// sort users from highest score to lowest
 function sortUsersByScore(users) {
   const list = users.slice();
   for (let i = 0; i < list.length; i++) {
@@ -126,7 +155,7 @@ function sortUsersByScore(users) {
   return list;
 }
 
-// Render leaderboard table
+// fill the leaderboard table
 function renderLeaderboard() {
   const tbody = document.getElementById('leaderboard-body');
   tbody.innerHTML = '';
@@ -147,7 +176,7 @@ function renderLeaderboard() {
   });
 }
 
-// Render filtered recent activities table
+// fill the recent activities table with active filter
 function renderActivities() {
   const tbody = document.getElementById('activities-body');
   tbody.innerHTML = '';
@@ -186,6 +215,7 @@ function renderActivities() {
   });
 }
 
+// setup filter buttons for the activities table
 function initFilterButtons() {
   const buttons = document.querySelectorAll('.filter-btn');
   buttons.forEach((btn) => {
@@ -198,6 +228,7 @@ function initFilterButtons() {
   });
 }
 
+// load hub page data
 function initHubPage() {
   currentUser = initProtectedPage('../index.html');
   if (!currentUser) {

@@ -217,3 +217,20 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* styling for games still in development */
+.game-card-dev {
+  opacity: 0.85;
+  background-color: var(--color-surface-soft);
+}
+
+.game-thumb-dev {
+  object-fit: contain;
+  padding: 36px;
+  background-color: var(--color-primary-soft);
+}
+
+.tag-dev {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+}

@@ -1,10 +1,40 @@
-// Session management with expiration and failed-login lockout
+// manages user session (cookie + localStorage) and login lockouts
 
+const SESSION_COOKIE_NAME = 'game_arena_session';
 const SESSION_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 const MAX_FAILED_ATTEMPTS = 3;
 const LOCKOUT_DURATION_MS = 60 * 1000; // 60 seconds
 
-// Create an active session with expiration timestamp
+// save session in a cookie with expiration time
+function setSessionCookie(sessionObj) {
+  const expiresUtc = new Date(sessionObj.expiresAt).toUTCString();
+  const encodedValue = encodeURIComponent(JSON.stringify(sessionObj));
+  document.cookie = `${SESSION_COOKIE_NAME}=${encodedValue}; expires=${expiresUtc}; path=/; SameSite=Lax`;
+}
+
+// read session from cookie if it exists
+function getSessionCookie() {
+  const prefix = SESSION_COOKIE_NAME + '=';
+  const parts = document.cookie.split(';');
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i].trim();
+    if (part.indexOf(prefix) === 0) {
+      try {
+        return JSON.parse(decodeURIComponent(part.substring(prefix.length)));
+      } catch (err) {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+// delete cookie by setting an old expiration date
+function deleteSessionCookie() {
+  document.cookie = `${SESSION_COOKIE_NAME}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
+}
+
+// create new session when user logs in
 function createSession(username) {
   const now = Date.now();
   const session = {
@@ -12,13 +42,14 @@ function createSession(username) {
     loginTime: now,
     expiresAt: now + SESSION_DURATION_MS
   };
+  setSessionCookie(session);
   writeStorage(STORAGE_KEYS.SESSION, session);
   return session;
 }
 
-// Return active session if valid, or clear it if expired
+// return active session if not expired, otherwise clear it
 function getActiveSession() {
-  const session = readStorage(STORAGE_KEYS.SESSION, null);
+  const session = getSessionCookie() || readStorage(STORAGE_KEYS.SESSION, null);
   if (!session) {
     return null;
   }
@@ -31,10 +62,13 @@ function getActiveSession() {
   return session;
 }
 
+// clear session from cookie and localStorage
 function clearSession() {
+  deleteSessionCookie();
   localStorage.removeItem(STORAGE_KEYS.SESSION);
 }
 
+// format milliseconds into MM:SS
 function formatRemainingTime(ms) {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
   const minutes = Math.floor(totalSeconds / 60);
@@ -44,7 +78,7 @@ function formatRemainingTime(ms) {
   return `${minText}:${secText}`;
 }
 
-// Protect internal pages and update session timer in navbar
+// verify user is logged in and update navbar timer
 function initProtectedPage(loginUrl) {
   const session = getActiveSession();
   if (!session) {
@@ -91,7 +125,7 @@ function initProtectedPage(loginUrl) {
   return user;
 }
 
-// Get lockout record for a username
+// get failed login info for a username
 function getLockoutRecord(username) {
   const map = readStorage(STORAGE_KEYS.LOCKS, {});
   const key = username.trim().toLowerCase();
@@ -110,7 +144,7 @@ function getLockoutRecord(username) {
   return record;
 }
 
-// Record failed login attempt and lock account after 3 tries
+// add a failed attempt and lock user if needed
 function recordFailedAttempt(username) {
   const map = readStorage(STORAGE_KEYS.LOCKS, {});
   const key = username.trim().toLowerCase();
@@ -126,6 +160,7 @@ function recordFailedAttempt(username) {
   return current;
 }
 
+// reset failed attempts after successful login
 function resetFailedAttempts(username) {
   const map = readStorage(STORAGE_KEYS.LOCKS, {});
   const key = username.trim().toLowerCase();

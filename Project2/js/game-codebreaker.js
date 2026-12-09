@@ -241,7 +241,7 @@ function useHint() {
 
   const pos = Math.floor(Math.random() * CODE_LENGTH);
   const digit = game.secret[pos];
-  updateKeyColor(digit, 'present');
+  updateKeyColor(digit, 'exact');
 
   setMessage(
     `רמז (-30 נק׳): הספרה במקום ה-${pos + 1} (משמאל לימין) היא ${digit}.`,
