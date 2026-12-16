@@ -1,4 +1,4 @@
-// Login page logic: credential check and temporary lockout
+// login page logic: credential check and temporary lockout
 
 const loginForm = document.getElementById('login-form');
 const usernameInput = document.getElementById('login-username');
@@ -8,12 +8,13 @@ const loginBtn = document.getElementById('login-submit');
 
 let lockoutTimerId = null;
 
+// update alert banner message and style
 function showLoginAlert(message, type) {
   loginAlert.textContent = message;
   loginAlert.className = 'alert alert-' + type;
 }
 
-// Live countdown while user is locked out
+// disable submit button and tick seconds left while locked out
 function startLockoutCountdown(username) {
   if (lockoutTimerId) {
     clearInterval(lockoutTimerId);
@@ -43,6 +44,7 @@ function startLockoutCountdown(username) {
   lockoutTimerId = setInterval(tick, 1000);
 }
 
+// validate credentials, handle failed attempts, or start session
 function handleLoginSubmit(e) {
   e.preventDefault();
 
@@ -79,6 +81,7 @@ function handleLoginSubmit(e) {
   window.location.href = 'html/hub.html';
 }
 
+// redirect if already logged in, show expired notice, and bind form
 function initLoginPage() {
   if (getActiveSession()) {
     window.location.href = 'html/hub.html';

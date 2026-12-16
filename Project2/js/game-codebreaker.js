@@ -1,8 +1,9 @@
-// Game 2: Code Breaker (4 unique digits, Wordle-style feedback)
+// code breaker game - 4 unique digits, wordle-style feedback
 
 const CODE_LENGTH = 4;
 const MAX_ATTEMPTS = 6;
 
+// cached dom elements
 const boardEl = document.getElementById('cb-board');
 const keypadEl = document.getElementById('cb-keypad');
 const messageEl = document.getElementById('cb-message');
@@ -17,7 +18,7 @@ const newGameBtn = document.getElementById('new-game-btn');
 let currentUser = null;
 let timerId = null;
 
-// Current game state
+// round state
 const game = {
   secret: [],
   currentGuess: [],
@@ -28,7 +29,7 @@ const game = {
   keyStates: {}
 };
 
-// Generate 4 unique digits from 0 to 9
+// generate 4 unique digits (0-9)
 function generateSecretCode() {
   const code = [];
   while (code.length < CODE_LENGTH) {
@@ -40,7 +41,7 @@ function generateSecretCode() {
   return code;
 }
 
-// Compare guess to secret: exact (green), present (orange), absent (gray)
+// compare guess to secret: exact (green), present (orange), absent (gray)
 function evaluateGuess(secret, guess) {
   const results = [];
   for (let i = 0; i < CODE_LENGTH; i++) {
@@ -55,18 +56,20 @@ function evaluateGuess(secret, guess) {
   return results;
 }
 
+// update alert banner text and style
 function setMessage(text, type) {
   messageEl.textContent = text;
   messageEl.className = 'alert alert-' + type;
 }
 
+// refresh turn counter, timer, and best score on screen
 function updateMetrics() {
   turnLabelEl.innerHTML = `<strong>ניסיון:</strong> ${game.currentRow} / ${MAX_ATTEMPTS}`;
   timerLabelEl.innerHTML = `<strong>זמן:</strong> ${game.elapsedSeconds} שנ׳`;
   bestLabelEl.innerHTML = `<strong>שיא אישי:</strong> ${currentUser.bestScores.codebreaker || 0}`;
 }
 
-// Build the 6x4 game board
+// build 6x4 board grid in dom
 function buildBoard() {
   boardEl.innerHTML = '';
   for (let r = 0; r < MAX_ATTEMPTS; r++) {
@@ -84,7 +87,7 @@ function buildBoard() {
   }
 }
 
-// Build the number keypad (1-9 then 0)
+// build 0-9 keypad buttons and bind click handlers
 function buildKeypad() {
   keypadEl.innerHTML = '';
   const digitsOrder = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
@@ -104,7 +107,7 @@ function buildKeypad() {
   });
 }
 
-// Render digits typed into the active row
+// sync current guess digits into active row tiles
 function renderActiveRow() {
   for (let c = 0; c < CODE_LENGTH; c++) {
     const tile = document.getElementById(`tile-${game.currentRow}-${c}`);
@@ -119,7 +122,7 @@ function renderActiveRow() {
   submitBtn.disabled = game.finished || game.currentGuess.length !== CODE_LENGTH;
 }
 
-// Add a digit to the current guess (no duplicate digits per guess)
+// append digit to current guess (blocks duplicates)
 function addDigit(digit) {
   if (game.finished || game.currentGuess.length >= CODE_LENGTH) {
     return;
@@ -134,6 +137,7 @@ function addDigit(digit) {
   renderActiveRow();
 }
 
+// remove last entered digit
 function deleteDigit() {
   if (game.finished || game.currentGuess.length === 0) {
     return;
@@ -142,7 +146,7 @@ function deleteDigit() {
   renderActiveRow();
 }
 
-// Update keypad color (exact overrides present, present overrides absent)
+// update keypad button color without downgrading higher-priority states
 function updateKeyColor(digit, newState) {
   const rank = { absent: 1, present: 2, exact: 3 };
   const current = game.keyStates[digit];
@@ -157,7 +161,7 @@ function updateKeyColor(digit, newState) {
   }
 }
 
-// End game and save score to localStorage
+// stop timer, compute score, and save result to storage
 function finishGame(won) {
   game.finished = true;
   clearInterval(timerId);
@@ -186,7 +190,7 @@ function finishGame(won) {
   updateMetrics();
 }
 
-// Evaluate submitted row and color tiles and keypad buttons
+// evaluate active row, color tiles/keys, and check win or loss
 function submitGuess() {
   if (game.finished || game.currentGuess.length !== CODE_LENGTH) {
     return;
@@ -231,7 +235,7 @@ function submitGuess() {
   setMessage(`נותרו ${left} ניסיונות. המשיכו לפי הצבעים במשבצות ובלוח המספרים.`, 'warning');
 }
 
-// One-time hint that reveals one digit and its position
+// reveal one random digit and its position once per round (-30 pts)
 function useHint() {
   if (game.finished || game.hintUsed) {
     return;
@@ -249,6 +253,7 @@ function useHint() {
   );
 }
 
+// reset round state, rebuild ui, and start seconds timer
 function startNewGame() {
   clearInterval(timerId);
 
@@ -274,7 +279,7 @@ function startNewGame() {
   }, 1000);
 }
 
-// Support direct keyboard input
+// map physical keyboard keys (0-9, backspace, enter) to actions
 function handleKeyDown(e) {
   if (game.finished) {
     return;
@@ -289,6 +294,7 @@ function handleKeyDown(e) {
   }
 }
 
+// verify logged-in user, bind controls, and launch first round
 function initCodeBreakerPage() {
   currentUser = initProtectedPage('../index.html');
   if (!currentUser) {

@@ -60,7 +60,7 @@ function getUserBadges(user) {
   return badges;
 }
 
-// show logged-in user details and stats
+// show logged-in user details, avatar, stats, and achievement chips
 function renderProfile(user) {
   const avatarEl = document.getElementById('profile-avatar');
   avatarEl.textContent = getInitials(user.fullName);
@@ -83,7 +83,7 @@ function renderProfile(user) {
   });
 }
 
-// create game cards in the DOM (active and in development)
+// create game cards in the dom (active links and disabled dev cards)
 function renderGamesGrid() {
   const grid = document.getElementById('games-grid');
   grid.innerHTML = '';
@@ -140,7 +140,7 @@ function renderGamesGrid() {
   });
 }
 
-// sort users from highest score to lowest
+// sort copy of users array from highest score to lowest
 function sortUsersByScore(users) {
   const list = users.slice();
   for (let i = 0; i < list.length; i++) {
@@ -155,7 +155,7 @@ function sortUsersByScore(users) {
   return list;
 }
 
-// fill the leaderboard table
+// fill the leaderboard table and highlight current user
 function renderLeaderboard() {
   const tbody = document.getElementById('leaderboard-body');
   tbody.innerHTML = '';
@@ -176,7 +176,7 @@ function renderLeaderboard() {
   });
 }
 
-// fill the recent activities table with active filter
+// filter and render the latest 10 activities in the table
 function renderActivities() {
   const tbody = document.getElementById('activities-body');
   tbody.innerHTML = '';
@@ -215,7 +215,7 @@ function renderActivities() {
   });
 }
 
-// setup filter buttons for the activities table
+// bind filter buttons and switch active state on click
 function initFilterButtons() {
   const buttons = document.querySelectorAll('.filter-btn');
   buttons.forEach((btn) => {
@@ -228,7 +228,7 @@ function initFilterButtons() {
   });
 }
 
-// load hub page data
+// verify session and load all hub sections
 function initHubPage() {
   currentUser = initProtectedPage('../index.html');
   if (!currentUser) {

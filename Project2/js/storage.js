@@ -1,4 +1,4 @@
-// User and activity data storage using localStorage
+// user and activity data storage using localstorage
 
 const STORAGE_KEYS = {
   USERS: 'site_users',
@@ -9,7 +9,7 @@ const STORAGE_KEYS = {
 
 const AVATAR_COLORS = ['#0f5c5c', '#d96b27', '#2e8b57', '#1d6f8a', '#6c5ce7'];
 
-// Factory function for creating a new user object
+// build a new user object with default stats
 function createUser(username, fullName, email, password, birthDate) {
   const colorIndex = username.length % AVATAR_COLORS.length;
   return {
@@ -31,7 +31,7 @@ function createUser(username, fullName, email, password, birthDate) {
   };
 }
 
-// Factory function for creating a game activity record
+// build a single game activity log entry
 function createActivity(username, gameName, difficulty, score, outcome) {
   return {
     id: 'act_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
@@ -44,6 +44,7 @@ function createActivity(username, gameName, difficulty, score, outcome) {
   };
 }
 
+// parse json value from localstorage or return fallback
 function readStorage(key, fallbackValue) {
   const raw = localStorage.getItem(key);
   if (!raw) {
@@ -52,6 +53,7 @@ function readStorage(key, fallbackValue) {
   return JSON.parse(raw);
 }
 
+// serialize data to json and save in localstorage
 function writeStorage(key, data) {
   localStorage.setItem(key, JSON.stringify(data));
 }
@@ -64,7 +66,7 @@ function saveUsers(users) {
   writeStorage(STORAGE_KEYS.USERS, users);
 }
 
-// Find a user by username (case-insensitive)
+// find a user by username (case-insensitive)
 function findUserByUsername(username) {
   const users = getUsers();
   const target = username.trim().toLowerCase();
@@ -72,7 +74,7 @@ function findUserByUsername(username) {
   return index !== -1 ? users[index] : null;
 }
 
-// Check if an email address is already registered
+// check if an email address is already registered
 function isEmailTaken(email) {
   const users = getUsers();
   const target = email.trim().toLowerCase();
@@ -85,7 +87,7 @@ function registerNewUser(userObj) {
   saveUsers(users);
 }
 
-// Update login count and last login timestamp
+// increment login count and update last login timestamp
 function recordUserLogin(username) {
   const users = getUsers();
   const index = users.findIndex(
@@ -102,7 +104,7 @@ function getActivities() {
   return readStorage(STORAGE_KEYS.ACTIVITIES, []);
 }
 
-// Save game score, update user totals, and add activity log entry
+// save game score, update user totals and best score, and prepend activity
 function saveGameResult(username, gameKey, gameName, difficulty, score, outcome) {
   const users = getUsers();
   const index = users.findIndex(
@@ -125,12 +127,13 @@ function saveGameResult(username, gameKey, gameName, difficulty, score, outcome)
   writeStorage(STORAGE_KEYS.ACTIVITIES, activities);
 }
 
+// return first character of full name for avatar circle
 function getInitials(fullName) {
   const cleaned = fullName.trim();
   return cleaned.length > 0 ? cleaned[0].toUpperCase() : '?';
 }
 
-// Format timestamp as DD/MM/YYYY HH:MM
+// format timestamp as dd/mm/yyyy hh:mm
 function formatDateTime(timestamp) {
   if (!timestamp) {
     return 'טרם התחבר';
@@ -140,7 +143,7 @@ function formatDateTime(timestamp) {
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-// Seed sample users and activities on first load
+// seed sample users and activities on first load
 function initDemoData() {
   if (getUsers().length > 0) {
     return;

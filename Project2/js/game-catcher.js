@@ -1,11 +1,13 @@
-// Game 1: Star Catcher (DOM animation with difficulty levels)
+// star catcher game - dom movement and collision loop
 
+// settings per difficulty level
 const DIFFICULTY_CONFIG = {
   easy: { label: 'קל', duration: 30, spawnMs: 900, speed: 2.3, meteorChance: 0.22 },
   medium: { label: 'בינוני', duration: 35, spawnMs: 650, speed: 3.5, meteorChance: 0.32 },
   hard: { label: 'קשה', duration: 40, spawnMs: 480, speed: 4.7, meteorChance: 0.42 }
 };
 
+// cached dom elements
 const arena = document.getElementById('arena');
 const playerShip = document.getElementById('player-ship');
 const overlay = document.getElementById('arena-overlay');
@@ -19,6 +21,7 @@ const hudLives = document.getElementById('hud-lives');
 const hudTime = document.getElementById('hud-time');
 const hudBest = document.getElementById('hud-best');
 
+// game state and movement flags
 let currentUser = null;
 let selectedLevel = 'easy';
 let isRunning = false;
@@ -34,7 +37,7 @@ const keysPressed = { left: false, right: false };
 let spawnTimerId = null;
 let countdownTimerId = null;
 
-// Update score, lives, timer, and best score HUD
+// refresh score, lives, timer, and best score on screen
 function updateHud() {
   hudScore.textContent = score;
   hudLives.textContent = lives;
@@ -42,7 +45,7 @@ function updateHud() {
   hudBest.textContent = currentUser ? (currentUser.bestScores.catcher || 0) : 0;
 }
 
-// Show floating feedback text at hit position
+// temporary +points or -1 life text at hit position
 function showFloatingText(x, y, text, isGood) {
   const pop = document.createElement('span');
   pop.className = 'score-popup ' + (isGood ? 'popup-good' : 'popup-bad');
@@ -56,12 +59,13 @@ function showFloatingText(x, y, text, isGood) {
   }, 700);
 }
 
-// Spawn a new star or meteor at the top of the arena
+// create a random star or meteor div at the top of the arena
 function spawnItem() {
   if (!isRunning) {
     return;
   }
 
+  // pick item type using random roll
   const cfg = DIFFICULTY_CONFIG[selectedLevel];
   const roll = Math.random();
   let type = 'star';
@@ -81,6 +85,7 @@ function spawnItem() {
     points = 25;
   }
 
+  // append new element to dom and track coordinates in array
   const el = document.createElement('div');
   el.className = 'falling-item ' + cssClass;
   el.textContent = symbol;
@@ -101,12 +106,13 @@ function spawnItem() {
   });
 }
 
+// remove all active item divs and reset array
 function clearFallingItems() {
   fallingItems.forEach((item) => item.el.remove());
   fallingItems = [];
 }
 
-// Check collision between a falling item and the player ship
+// check rectangle overlap between 34x34 item and ship
 function isColliding(item) {
   const shipTop = arena.clientHeight - 42;
   const shipBottom = arena.clientHeight - 18;
@@ -121,12 +127,13 @@ function isColliding(item) {
   );
 }
 
-// Main animation loop
+// main loop running every frame (~60fps) via requestAnimationFrame
 function gameLoop() {
   if (!isRunning) {
     return;
   }
 
+  // move ship smoothly based on held key flags, clamped to arena edges
   const maxShipX = arena.clientWidth - playerShip.offsetWidth;
   if (keysPressed.left) {
     playerX = Math.max(0, playerX - playerSpeed);
@@ -138,6 +145,7 @@ function gameLoop() {
 
   const remainingItems = [];
 
+  // move items down, handle hits, and delete items that pass the bottom
   for (let i = 0; i < fallingItems.length; i++) {
     const item = fallingItems[i];
     item.y += item.speed;
@@ -172,7 +180,7 @@ function gameLoop() {
   requestAnimationFrame(gameLoop);
 }
 
-// Finish game and save score
+// stop intervals, save result to storage, and show end overlay
 function endGame(reasonText) {
   isRunning = false;
   clearInterval(spawnTimerId);
@@ -192,6 +200,7 @@ function endGame(reasonText) {
   overlay.classList.remove('hidden');
 }
 
+// reset state, center ship, and start spawn + countdown timers
 function startGame() {
   clearInterval(spawnTimerId);
   clearInterval(countdownTimerId);
@@ -220,7 +229,7 @@ function startGame() {
   requestAnimationFrame(gameLoop);
 }
 
-// Bind difficulty buttons, keyboard, and on-screen controls
+// bind difficulty buttons, keyboard flags, and on-screen controls
 function setupControls() {
   const diffButtons = document.querySelectorAll('.diff-btn');
   diffButtons.forEach((btn) => {
@@ -269,6 +278,7 @@ function setupControls() {
   btnRight.addEventListener('mouseleave', () => { keysPressed.right = false; });
 }
 
+// verify logged-in user and initialize controls
 function initCatcherPage() {
   currentUser = initProtectedPage('../index.html');
   if (!currentUser) {

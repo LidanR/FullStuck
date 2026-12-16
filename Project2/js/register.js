@@ -1,13 +1,15 @@
-// Registration page logic: validation and user creation
+// registration page logic: validation and user creation
 
 const registerForm = document.getElementById('register-form');
 const registerAlert = document.getElementById('register-alert');
 
+// update alert banner message and style
 function showRegisterAlert(message, type) {
   registerAlert.textContent = message;
   registerAlert.className = 'alert alert-' + type;
 }
 
+// validate form fields, save new user, and create session
 function handleRegisterSubmit(e) {
   e.preventDefault();
 
@@ -69,6 +71,7 @@ function handleRegisterSubmit(e) {
   }, 500);
 }
 
+// skip registration if session is already active
 if (getActiveSession()) {
   window.location.href = 'hub.html';
 } else {
