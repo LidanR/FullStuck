@@ -78,7 +78,7 @@ function formatRemainingTime(ms) {
   return `${minText}:${secText}`;
 }
 
-// verify user is logged in and update navbar timer
+// verify user is logged in and check session expiration
 function initProtectedPage(loginUrl) {
   const session = getActiveSession();
   if (!session) {
@@ -94,26 +94,21 @@ function initProtectedPage(loginUrl) {
   }
 
   const navUserEl = document.getElementById('nav-username');
-  const navTimerEl = document.getElementById('nav-session-timer');
   const logoutBtn = document.getElementById('logout-btn');
 
   if (navUserEl) {
     navUserEl.textContent = user.fullName;
   }
 
-  function updateTimer() {
+  function checkSession() {
     const current = getActiveSession();
     if (!current) {
       window.location.href = loginUrl + '?reason=expired';
-      return;
-    }
-    if (navTimerEl) {
-      navTimerEl.textContent = `חיבור: ${formatRemainingTime(current.expiresAt - Date.now())}`;
     }
   }
 
-  updateTimer();
-  setInterval(updateTimer, 1000);
+  checkSession();
+  setInterval(checkSession, 1000);
 
   if (logoutBtn) {
     logoutBtn.addEventListener('click', () => {

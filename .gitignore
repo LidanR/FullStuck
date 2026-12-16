@@ -1,0 +1,40 @@
+# os generated files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# editors and IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# logs, backups and temp files
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# web and node tooling (just in case)
+node_modules/
+npm-debug.log*
+.cache/
+.parcel-cache/
+dist/
+
+# python cache (local http.server or helper scripts)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# environment variables
+.env
+.env.local
+.env.*.local
